@@ -22,7 +22,7 @@ on:
 
 concurrency:
   group: ci-${{ github.sha }}
-  cancel-in-progress: ${{ startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
 
 permissions: {}
 
@@ -31,7 +31,7 @@ jobs:
     name: verify
     permissions:
       contents: read
-    uses: CaffeinatedPinguin/templates/.github/workflows/node-ci.yml@db5c77c61e93c9d0be22216687b82f4bdac3d21d
+    uses: CaffeinatedPinguin/templates/.github/workflows/node-ci.yml@main
     with:
       # A manual run can verify an untrusted PR head without a pull_request trigger.
       ref: ${{ github.event.inputs.pr && format('refs/pull/{0}/head', github.event.inputs.pr) || '' }}
@@ -51,7 +51,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: CaffeinatedPinguin/templates/.github/workflows/docker.yml@db5c77c61e93c9d0be22216687b82f4bdac3d21d
+    uses: CaffeinatedPinguin/templates/.github/workflows/docker.yml@main
     with:
       image-name: starter-page
       # Build the Dockerfile and dist from the same commit as verify.
@@ -62,15 +62,15 @@ jobs:
       artifact-name: dist
       artifact-path: dist
       smoke-paths: / /config.json
-      push: ${{ startsWith(github.ref, 'refs/tags/') }}
+      push: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
 
   release:
     name: release
     needs: docker
-    if: startsWith(github.ref, 'refs/tags/')
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     permissions:
       contents: write
-    uses: CaffeinatedPinguin/templates/.github/workflows/release.yml@db5c77c61e93c9d0be22216687b82f4bdac3d21d
+    uses: CaffeinatedPinguin/templates/.github/workflows/release.yml@main
     with:
       image-name: starter-page
       # The addon artifact uploaded by node-ci.yml lands in the workspace root.
@@ -81,14 +81,14 @@ jobs:
     name: conventions
     if: github.event_name == 'pull_request'
     permissions: {}
-    uses: CaffeinatedPinguin/templates/.github/workflows/conventions.yml@db5c77c61e93c9d0be22216687b82f4bdac3d21d
+    uses: CaffeinatedPinguin/templates/.github/workflows/conventions.yml@main
 
   dependency-review:
     name: dependency-review
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: CaffeinatedPinguin/templates/.github/workflows/dependency-review.yml@db5c77c61e93c9d0be22216687b82f4bdac3d21d
+    uses: CaffeinatedPinguin/templates/.github/workflows/dependency-review.yml@main
     with:
       fail-on-severity: high
 
