@@ -45,6 +45,8 @@ COPY --chmod=644 nginx.conf /etc/nginx/conf.d/healthz.conf
 COPY --from=prebuilt --chown=101:101 /dist /usr/share/nginx/html
 COPY --chmod=644 config.json /usr/share/nginx/html/config.json
 EXPOSE 8080
+HEALTHCHECK --interval=30s --start-period=45s --start-interval=3s --timeout=4s --retries=3 \
+    CMD ["wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
 CMD ["nginx", "-g", "daemon off;"]
 
 # Default runtime: official nginx alpine serving the frontend compiled by the
@@ -60,4 +62,6 @@ COPY --from=build --chown=101:101 /app/dist /usr/share/nginx/html
 COPY --chmod=644 config.json /usr/share/nginx/html/config.json
 
 EXPOSE 8080
+HEALTHCHECK --interval=30s --start-period=45s --start-interval=3s --timeout=4s --retries=3 \
+    CMD ["wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
 CMD ["nginx", "-g", "daemon off;"]
